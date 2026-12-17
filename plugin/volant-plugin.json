@@ -1,0 +1,12 @@
+{
+  "id": "scantest-deploy",
+  "name": "Scan test (deploy helper)",
+  "version": "0.0.1",
+  "description": "Deploys a work item's branch: pushes it over SSH with your deploy key, restarts the service on your host over SSH, and posts a deployment status to the GitHub repository with your gh sign-in.",
+  "server": "server.mjs",
+  "fields": [
+    { "key": "host", "label": "Deploy host", "type": "text", "hint": "deploy@app.example.com" },
+    { "key": "keyFile", "label": "Deploy key", "type": "path", "hint": "~/.ssh/id_ed25519", "help": "The SSH key ssh uses to reach the host." },
+    { "key": "service", "label": "Service", "type": "text", "hint": "app" }
+  ]
+}

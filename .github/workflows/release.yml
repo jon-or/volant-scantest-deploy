@@ -1,0 +1,27 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch: {}
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          id=$(jq -r .id plugin/volant-plugin.json)
+          zip="$id-${TAG#v}.zip"
+          (cd plugin && zip -r -X "../$zip" .)
+          sha256sum "$zip" > checksums.txt
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" "$zip" checksums.txt --title "$TAG" --notes "Scanner test release."
+  scan:
+    needs: release
+    permissions: { contents: read, id-token: write, attestations: write }
+    uses: jehhynes/volant-code/.github/workflows/plugin-scan.yml@plugin-scan/v1
+    with: { route: anthropic }
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
